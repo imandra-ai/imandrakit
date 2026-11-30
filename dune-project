@@ -48,9 +48,7 @@
     (>= 0.25.0)
     (< 0.36)))
   (trace
-   (and
-    (>= 0.10)
-    (< 0.11)))
+   (>= 0.12))
   (qcheck-core
    (and
     (>= 0.18)
@@ -99,7 +97,7 @@
   (imandrakit-log
    (= :version))
   (moonpool
-   (>= 0.8))
+   (>= 0.11))
   (opentelemetry
    (>= 0.90))
   (trace-tef :with-test)
@@ -117,7 +115,7 @@
   hmap
   dune
   (moonpool
-   (>= 0.10))
+   (>= 0.11))
   thread-local-storage
   (trace-tef :with-test)
   (odoc :with-doc)))
