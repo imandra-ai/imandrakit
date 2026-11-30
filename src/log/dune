@@ -16,4 +16,4 @@
   unix
   trace.core
   yojson
-  opentelemetry.trace))
+  opentelemetry))
