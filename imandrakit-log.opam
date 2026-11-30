@@ -17,6 +17,7 @@ depends: [
   "thread-local-storage"
   "trace-tef" {with-test}
   "opentelemetry"
+  "opentelemetry.trace"
   "odoc" {with-doc}
 ]
 build: [
