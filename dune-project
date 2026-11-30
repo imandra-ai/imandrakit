@@ -36,15 +36,21 @@
   (moonpool
    (>= 0.11))
   (yojson
-   (and (>= 1.6) (< 3.0)))
+   (and
+    (>= 1.6)
+    (< 3.0)))
   (mtime
    (>= 2.0))
   ppx_deriving
   ppx_deriving_yojson
   (ppxlib
-   (and (>= 0.25.0) (< 0.36)))
+   (and
+    (>= 0.25.0)
+    (< 0.36)))
   (trace
-   (and (>= 0.10) (< 0.11)))
+   (and
+    (>= 0.10)
+    (< 0.11)))
   (qcheck-core
    (and
     (>= 0.18)
@@ -94,6 +100,8 @@
    (= :version))
   (moonpool
    (>= 0.8))
+  (opentelemetry
+   (>= 0.90))
   (trace-tef :with-test)
   (odoc :with-doc)))
 
@@ -120,7 +128,10 @@
  (depends
   imandrakit
   imandrakit-log
-  (yojson (and (>= 1.6) (< 3.0)))
+  (yojson
+   (and
+    (>= 1.6)
+    (< 3.0)))
   hex
   ppx_deriving
   logs
