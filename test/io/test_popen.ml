@@ -2,6 +2,9 @@ module Popen = Imandrakit_io.Popen
 
 let ( let@ ) = ( @@ )
 
+(* Hang guard *)
+let () = ignore (Unix.alarm 60)
+
 (** Run test [f], reporting [name] on stderr if it raises. *)
 let test (name : string) (f : unit -> unit) : unit =
   try f ()
@@ -129,3 +132,13 @@ let () =
   let r2 = Popen.await p in
   assert (r1 = Ok 5);
   assert (r2 = Ok 5)
+
+(* =================== *)
+
+(* With main in [await] and the reaper waiting, no OCaml thread runs the SIGCHLD
+   handler, so [await] hangs (caught by the hang guard). Hangs on Linux without
+   the fix; passes on macOS either way. *)
+let () =
+  let@ () = test "reg 32: await while all threads are blocked" in
+  let p = Popen.run "sleep" [ "0.05" ] in
+  assert (Popen.await p = Ok 0)
