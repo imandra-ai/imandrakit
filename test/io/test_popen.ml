@@ -19,18 +19,26 @@ let is_killed : (int, exn) result -> bool = function
 
 let sh (script : string) : Popen.t = Popen.run "sh" [ "-c"; script ]
 
+(* [Popen.await] called before the child exits returns only at the next ticker
+   tick. Wake often instead, so the SIGCHLD handler runs promptly, then await. *)
+let await_polling (p : Popen.t) : (int, exn) result =
+  while Option.is_none (Popen.stop_time p) do
+    Thread.delay 0.01
+  done;
+  Popen.await p
+
 (* Exit codes
    ========== *)
 
 let () =
   let@ () = test "exit 0" in
   let p = Popen.run "true" [] in
-  assert (Popen.await p = Ok 0)
+  assert (await_polling p = Ok 0)
 
 let () =
   let@ () = test "non-zero exit code" in
   let p = sh "exit 3" in
-  assert (Popen.await p = Ok 3)
+  assert (await_polling p = Ok 3)
 
 let () =
   let@ () = test "missing command raises ENOENT" in
@@ -45,7 +53,7 @@ let () =
   let@ () = test "stdout" in
   let p = Popen.run "echo" [ "hello"; "world" ] in
   let (out : string) = p |> Popen.stdout |> In_channel.input_all in
-  match Popen.await p with
+  match await_polling p with
   | Ok 0 ->
     assert (out = "hello world\n");
     ()
@@ -62,7 +70,7 @@ let () =
     let ic = Popen.stdout p in
     In_channel.input_all ic
   in
-  assert (Popen.await p = Ok 0);
+  assert (await_polling p = Ok 0);
   assert (out = "");
   assert (err = "oops\n")
 
@@ -75,7 +83,7 @@ let () =
     let ic = Popen.stdout p in
     In_channel.input_all ic
   in
-  assert (Popen.await p = Ok 0);
+  assert (await_polling p = Ok 0);
   assert (out = "a\nb\n")
 
 let () =
@@ -88,7 +96,7 @@ let () =
     let ic = Popen.stdout p in
     In_channel.input_all ic
   in
-  assert (Popen.await p = Ok 0);
+  assert (await_polling p = Ok 0);
   assert (out = "42\n")
 
 (* Killing and signals
@@ -98,18 +106,18 @@ let () =
   let@ () = test "kill" in
   let p = Popen.run "sleep" [ "30" ] in
   Popen.kill p;
-  assert (is_killed (Popen.await p))
+  assert (is_killed (await_polling p))
 
 let () =
   let@ () = test "signal sigkill" in
   let p = Popen.run "sleep" [ "30" ] in
   Popen.signal p Sys.sigkill;
-  assert (is_killed (Popen.await p))
+  assert (is_killed (await_polling p))
 
 let () =
   let@ () = test "killed by external signal" in
   let p = sh "kill -TERM $$" in
-  assert (is_killed (Popen.await p))
+  assert (is_killed (await_polling p))
 
 (* Metadata and repeated await
    =========================== *)
@@ -120,7 +128,7 @@ let () =
   assert (Popen.pid p > 0);
   assert (Option.is_none (Popen.stop_time p));
   assert (Option.is_none (Popen.execution_time p));
-  assert (Popen.await p = Ok 0);
+  assert (await_polling p = Ok 0);
   match Popen.execution_time p with
   | Some (span : Ptime.span) -> assert (Ptime.Span.to_float_s span >= 0.15)
   | None -> failwith "execution_time missing after await"
@@ -128,7 +136,7 @@ let () =
 let () =
   let@ () = test "await twice" in
   let p = sh "exit 5" in
-  let r1 = Popen.await p in
+  let r1 = await_polling p in
   let r2 = Popen.await p in
   assert (r1 = Ok 5);
   assert (r2 = Ok 5)
