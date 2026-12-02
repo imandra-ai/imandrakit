@@ -36,15 +36,19 @@
   (moonpool
    (>= 0.11))
   (yojson
-   (and (>= 1.6) (< 3.0)))
+   (and
+    (>= 1.6)
+    (< 3.0)))
   (mtime
    (>= 2.0))
   ppx_deriving
   ppx_deriving_yojson
   (ppxlib
-   (and (>= 0.25.0) (< 0.36)))
+   (and
+    (>= 0.25.0)
+    (< 0.36)))
   (trace
-   (and (>= 0.10) (< 0.11)))
+   (>= 0.12))
   (qcheck-core
    (and
     (>= 0.18)
@@ -80,7 +84,9 @@
   logs
   thread-local-storage
   (trace-tef :with-test)
-  (odoc :with-doc)))
+  (odoc :with-doc)
+  (opentelemetry
+   (>= 0.90))))
 
 (package
  (name imandrakit-io)
@@ -93,7 +99,7 @@
   (imandrakit-log
    (= :version))
   (moonpool
-   (>= 0.8))
+   (>= 0.11))
   (trace-tef :with-test)
   (odoc :with-doc)))
 
@@ -109,7 +115,7 @@
   hmap
   dune
   (moonpool
-   (>= 0.10))
+   (>= 0.11))
   thread-local-storage
   (trace-tef :with-test)
   (odoc :with-doc)))
@@ -120,7 +126,10 @@
  (depends
   imandrakit
   imandrakit-log
-  (yojson (and (>= 1.6) (< 3.0)))
+  (yojson
+   (and
+    (>= 1.6)
+    (< 3.0)))
   hex
   ppx_deriving
   logs

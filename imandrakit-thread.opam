@@ -13,7 +13,7 @@ depends: [
   "logs"
   "hmap"
   "dune" {>= "3.0"}
-  "moonpool" {>= "0.10"}
+  "moonpool" {>= "0.11"}
   "thread-local-storage"
   "trace-tef" {with-test}
   "odoc" {with-doc}

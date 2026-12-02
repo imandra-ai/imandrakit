@@ -29,7 +29,7 @@ jobs:
         uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: ${{ matrix.ocaml-compiler }}
-          dune-cache: true
+          cache: true
           allow-prerelease-opam: true
 
       - run: opam install -t imandrakit imandrakit-log imandrakit-io imandrakit-thread --deps-only
@@ -49,7 +49,7 @@ jobs:
         uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: ${{ matrix.ocaml-compiler }}
-          dune-cache: true
+          cache: true
           allow-prerelease-opam: true
 
       - run: opam install ocamlformat.0.27.0

@@ -29,6 +29,7 @@ let g_initialized_mtx : Mutex.t = Mutex.create ()
 let g_reaper : Thread.t option ref = ref None
 let g_reaper_mtx : Mutex.t = Mutex.create ()
 let g_reaper_condition : Condition.t = Condition.create ()
+let g_reaper_ticker : Thread.t option ref = ref None
 
 let fulfill (p : t) (r : (int, exn) result) (pid : int) : unit =
   Mutex.lock p.exit_code_mutex;
@@ -88,6 +89,24 @@ let reaper () =
     Atomic.set g_more_to_reap true;
     reap ();
     Mutex.unlock g_reaper_mtx
+  done
+
+let ticker () =
+  (* There is a corner-case when all threads are blocked. In that case OCaml 5
+     will not handle any signals. Waking up here lets the runtime run it, and we
+     signal the reaper as well, just in case. *)
+  let continue = ref true in
+  while !continue do
+    Thread.delay 1.0;
+    if Atomic.get g_more_to_reap && Mutex.try_lock g_reaper_mtx then (
+      Condition.signal g_reaper_condition;
+      Mutex.unlock g_reaper_mtx
+    );
+    Mutex.protect g_running_processes_mtx (fun () ->
+        if List.is_empty !g_running_processes then (
+          continue := false;
+          g_reaper_ticker := None
+        ))
   done
 
 let init () =
@@ -168,7 +187,9 @@ let spawn (is_group_leader : bool) (env : string array) (cmd : string)
       k "(spawn :pid %d :cmd '%s' :args '%s')" r.pid cmd
         (String.concat " " (Array.to_list args)));
   Mutex.protect g_running_processes_mtx (fun x ->
-      g_running_processes := r :: !g_running_processes);
+      g_running_processes := r :: !g_running_processes;
+      if Option.is_none !g_reaper_ticker then
+        g_reaper_ticker := Some (Thread.create ticker ()));
   r
 
 let run ?(is_group_leader = false) ?(env = Unix.environment ()) (cmd : string)
@@ -206,6 +227,9 @@ let await (self : t) : (int, exn) result =
       ~default:
         (Error (Failure "Exit code of process unexpectedly not present."))
   in
+  close_out self.stdin;
+  close_in self.stdout;
+  close_in self.stderr;
   Mutex.unlock self.exit_code_mutex;
   r
 

@@ -1,7 +1,7 @@
 (test
  (name run_tests)
  (package imandrakit-io)
- (modules :standard \ test_redirect_stdin)
+ (modules :standard \ test_redirect_stdin \ test_popen)
  (libraries imandrakit-io imandrakit containers imandrakit.testlib)
  (flags :standard -open Imandrakit_testlib -open Imandrakit))
 
@@ -28,3 +28,9 @@
  (package imandrakit)
  (action
   (diff test_redirect_stdin.ml.expected test_redirect_stdin.ml.out)))
+
+(test
+ (name test_popen)
+ (package imandrakit-io)
+ (modules test_popen)
+ (libraries imandrakit-io imandrakit))
