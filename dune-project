@@ -84,7 +84,9 @@
   logs
   thread-local-storage
   (trace-tef :with-test)
-  (odoc :with-doc)))
+  (odoc :with-doc)
+  (opentelemetry
+   (>= 0.90))))
 
 (package
  (name imandrakit-io)
@@ -98,8 +100,6 @@
    (= :version))
   (moonpool
    (>= 0.11))
-  (opentelemetry
-   (>= 0.90))
   (trace-tef :with-test)
   (odoc :with-doc)))
 
